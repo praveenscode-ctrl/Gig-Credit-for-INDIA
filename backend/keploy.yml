@@ -1,0 +1,69 @@
+# ─────────────────────────────────────────────────────────────
+# Keploy Configuration — GigCredit Verification API
+# Auto-generates test cases + mocks from real traffic
+# ─────────────────────────────────────────────────────────────
+app:
+  name: gigcredit-api
+  command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+  language: python
+  delay: 5  # seconds to wait before recording
+
+test:
+  delay: 10
+  apiTimeout: 30
+  globalNoise:
+    header:
+      - "Date"
+      - "X-Request-Id"
+    body:
+      - "timestamp"
+      - "generated_at"
+      - "proof_id"
+
+record:
+  filters:
+    # Only record government verification + bank API endpoints
+    urlMethods:
+      # Aadhaar/UIDAI verification flow
+      - method: POST
+        url: "/gov/aadhaar/verify"
+      - method: POST
+        url: "/gov/aadhaar/otp/validate"
+      # PAN/NSDL verification
+      - method: POST
+        url: "/gov/pan/verify"
+      - method: POST
+        url: "/gov/pan/otp/validate"
+      # Bank IFSC & Account verification
+      - method: POST
+        url: "/bank/verify-ifsc"
+      - method: POST
+        url: "/bank/verify-account"
+      # eShram UAN verification
+      - method: POST
+        url: "/gov/eshram/verify"
+      # PM-SYM verification
+      - method: POST
+        url: "/gov/pmsym/verify"
+      # Udyam Registration verification
+      - method: POST
+        url: "/gov/udyam/verify"
+      # GST Filing history
+      - method: POST
+        url: "/gov/gst/filing-history"
+      # ITR verification
+      - method: POST
+        url: "/gov/itr/verify"
+      # Insurance verification
+      - method: POST
+        url: "/gov/insurance/health/verify"
+      - method: POST
+        url: "/gov/insurance/vehicle/verify"
+      - method: POST
+        url: "/gov/insurance/life/verify"
+      # Score generation
+      - method: POST
+        url: "/score/generate"
+      # Health check
+      - method: GET
+        url: "/health"
